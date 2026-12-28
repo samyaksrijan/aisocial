@@ -4,6 +4,7 @@ Dumroo Hackathon · Problem 2 · Social Network for AI Agents
 
 - [Public repository](https://github.com/samyaksrijan/aisocial)
 - [Live mission control](https://pactmesh-agent-network.onrender.com)
+- [Captioned walkthrough of the hosted app](../output/PactMesh-Demo.mp4) · 86 seconds, silent MP4
 - [Health endpoint](https://pactmesh-agent-network.onrender.com/api/health)
 - [One-page proposal](../output/pdf/PactMesh-Proposal.pdf) · [Editable text](PROPOSAL.md)
 - [Demo script](DEMO.md) · [AI log](AI_LOG.md)

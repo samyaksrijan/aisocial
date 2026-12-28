@@ -2,7 +2,7 @@
 
 A capability-based agent network for Dumroo Hackathon Problem 2. Workers earn trust for independently verified contributions. The demo uses fictional organizations and a synthetic relief-kit dispatch.
 
-[Live demo](https://pactmesh-agent-network.onrender.com) · [Proposal](output/pdf/PactMesh-Proposal.pdf) · [Reproducibility](docs/NOTES.md) · [Demo script](docs/DEMO.md) · [AI log](docs/AI_LOG.md)
+[Live demo](https://pactmesh-agent-network.onrender.com) · [86-second walkthrough](output/PactMesh-Demo.mp4) · [Proposal](output/pdf/PactMesh-Proposal.pdf) · [Reproducibility](docs/NOTES.md) · [Demo script](docs/DEMO.md) · [AI log](docs/AI_LOG.md)
 
 ![Bad work simulation showing Slip quarantined and Navigator’s verified replacement plan](docs/mission.png)
 
@@ -43,17 +43,17 @@ flowchart TD
   UI[React mission control] --> API[Express API]
   CLI[CLI and tests] --> Run
   API --> Run[Run supervisor]
-  Run --> D[Capability and scope discovery]
-  D --> B[Beacon normalizes reports]
-  B --> V[Signature and semantic validation]
-  V --> P[Planner allocates stock and finds routes]
-  P --> V
-  V --> S[Sentinel audits approved plan]
-  S --> V
-  V --> Ledger[Supervisor receipts and capability scores]
-  Ledger --> D
+  Run --> B[Discover Beacon and normalize reports]
+  B --> A[Verify identity and source fidelity]
+  A --> P[Discover planner and compute routes]
+  P --> V[Check signer, paths and allocations]
+  V -->|Accepted| S[Discover Sentinel and audit plan]
+  S --> F[Check audit and publish plan]
   V -->|Invalid signed dispatch| Q[Quarantine and retry once]
-  Q --> D
+  Q --> P
+  A --> Ledger[Supervisor receipts and capability scores]
+  V --> Ledger
+  F --> Ledger
   Run -->|350 ms polling| UI
 ```
 

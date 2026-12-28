@@ -12,5 +12,6 @@ Codex implemented the TypeScript service, deterministic workers, Ed25519 identit
 - The user requested a light Material 3-inspired interface with Lucide icons. Codex replaced the initial dark palette, made the three stages interactive and added an attack result panel. A browser screenshot showed the blocked-road label crossing the hub. Moving the direct road onto a separate arc fixed the overlap.
 - The first browser check expected one receipt after STOP. The hosted service had committed two before receiving the stop request. Codex corrected the check to compare the returned stopped snapshot with a later read. Both the API and browser confirmed no later commits.
 - A browser test initially used broad selectors that matched multiple discovery entries. Scoping the checks to the open dialog and expanded entry verified the actual recovery evidence.
+- The first recording showed rejection icons on unassigned stages after STOP. The UI matched an absent agent ID to events without receipts. Codex required a matching assignment stage and agent, then checked the corrected interface in a fresh run.
 
-The 13 automated tests and four CLI scenarios passed. Codex captured the live browser screenshot and prepared a one-page proposal from the verified outcomes.
+The 13 automated tests and four CLI scenarios passed. Codex captured the live browser screenshot and prepared a one-page proposal from the verified outcomes. The 86-second walkthrough uses a Chromium recording of the hosted application, text captions and FFmpeg encoding. The recorded STOP retained one receipt.
