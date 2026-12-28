@@ -5,14 +5,21 @@ import type { Event, Scenario } from "../server/network";
 import type { Fixture } from "../server/mission";
 import {
   Activity as Pulse,
-  ArrowUpRight,
+  ArrowRight,
+  Search,
+  Menu,
+  CircleHelp,
+  FileCheck2,
+  ChevronRight,
+  FlaskConical,
+  Boxes,
+  ListFilter,
   Check,
   ChevronDown,
   ClipboardList,
   Download,
   Fingerprint,
   Layers,
-  MapPinned,
   Network,
   Play,
   RotateCcw,
@@ -24,6 +31,10 @@ import {
   X,
 } from "lucide-react";
 import { MapView } from "./Map";
+import "@fontsource/dm-sans/latin-400.css";
+import "@fontsource/dm-sans/latin-500.css";
+import "@fontsource/dm-sans/latin-600.css";
+import "@fontsource/dm-sans/latin-700.css";
 import "./styles.css";
 
 type NetworkInfo = Pick<Snapshot, "agents" | "fixture">;
@@ -70,61 +81,70 @@ function Dispatch({ fixture, run }: { fixture: Fixture; run?: Snapshot }) {
   return (
     <section className="dispatch">
       <div className="sectionHead">
-        <h2>
-          <MapPinned />
-          Dispatch map
-        </h2>
+        <h2>Dispatch plan</h2>
         <div className="legend">
           <span className="line" /> {plan ? "Planned" : "Open"}{" "}
           <span className="line red" /> Blocked
         </div>
       </div>
-      <div className="mapWrap">
-        <MapView fixture={fixture} plan={plan} />
-      </div>
-      <div className="metrics">
-        <div>
-          <small>Stock</small>
-          <strong>{fixture.stock}</strong>
+      <div className="dispatchBody">
+        <div className="mapWrap">
+          <MapView fixture={fixture} plan={plan} />
         </div>
-        <div>
-          <small>Requested</small>
-          <strong>{demand}</strong>
-        </div>
-        <div>
-          <small>Planned</small>
-          <strong className="green">{plan?.planned ?? "—"}</strong>
-        </div>
-        <div>
-          <small>Unmet</small>
-          <strong className="amber">{plan?.unmet ?? "—"}</strong>
-        </div>
-      </div>
-      <div className="routes">
-        {fixture.reports.map((r) => {
-          const route = plan?.routes.find((item) => item.id === r.id);
-          return (
-            <div className="route" key={r.id}>
-              <div>
-                <b>{shelterNames[r.id]}</b>
-                <small>Priority {r.message.match(/Priority (\d+)/)?.[1]}</small>
-              </div>
-              <div className="path">
-                {route ? route.path.join(" → ") || "Unreachable" : r.source}
-              </div>
-              <div>
-                {route
-                  ? route.minutes === null
-                    ? "—"
-                    : route.minutes + " min"
-                  : r.message.match(/\d+ kits/)?.[0]}
-              </div>
-              <div>
-                {route ? <b>{route.kits} kits</b> : <small>Pending</small>}
-              </div>
+        <div className="allocation">
+          <div className="metrics">
+            <div>
+              <small>Stock</small>
+              <strong>{fixture.stock}</strong>
             </div>
-          );
-        })}
+            <div>
+              <small>Requested</small>
+              <strong>{demand}</strong>
+            </div>
+            <div>
+              <small>Planned</small>
+              <strong className="green">{plan?.planned ?? "—"}</strong>
+            </div>
+            <div>
+              <small>Unmet</small>
+              <strong className="amber">{plan?.unmet ?? "—"}</strong>
+            </div>
+          </div>
+          <div className="routes">
+            <div className="route heading">
+              <span>Shelter</span>
+              <span>{plan ? "Route" : "Report"}</span>
+              <span>{plan ? "Time" : "Demand"}</span>
+              <span>Planned</span>
+            </div>
+            {fixture.reports.map((r) => {
+              const route = plan?.routes.find((item) => item.id === r.id);
+              return (
+                <div className="route" key={r.id}>
+                  <div>
+                    <b>{shelterNames[r.id]}</b>
+                    <small>
+                      Priority {r.message.match(/Priority (\d+)/)?.[1]}
+                    </small>
+                  </div>
+                  <div className="path">
+                    {route ? route.path.join(" → ") || "Unreachable" : r.source}
+                  </div>
+                  <div>
+                    {route
+                      ? route.minutes === null
+                        ? "—"
+                        : route.minutes + " min"
+                      : r.message.match(/\d+ kits/)?.[0]}
+                  </div>
+                  <div>
+                    {route ? <b>{route.kits} kits</b> : <small>Pending</small>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -207,9 +227,17 @@ function Handoffs({ events, agents }: { events: Event[]; agents: Agent[] }) {
                 {status === "verified" && <Check className="result" />}
                 {status === "rejected" && <X className="result" />}
               </span>
-              <small>{title}</small>
-              <b>{agent ?? (stopped ? "Unassigned" : "Awaiting match")}</b>
-              {agent && <small className="trust">{score} trust</small>}
+              <span className="stepText">
+                <b>{title}</b>
+                <small>
+                  {agent
+                    ? agent + " · " + score + " trust"
+                    : stopped
+                      ? "Unassigned"
+                      : "Awaiting match"}
+                </small>
+              </span>
+              <ChevronRight className="stepArrow" />
             </button>
           );
         })}
@@ -258,7 +286,7 @@ function Handoffs({ events, agents }: { events: Event[]; agents: Agent[] }) {
     </>
   );
 }
-function Activity({ event }: { event: Event }) {
+function Activity({ event, open }: { event: Event; open?: boolean }) {
   const receipt = event.receipt;
   const evidence = event.evidence as {
     checks?: { signerValid: boolean; principalValid: boolean };
@@ -268,12 +296,14 @@ function Activity({ event }: { event: Event }) {
     target?: string;
   };
   return (
-    <details className={"event " + event.type}>
+    <details open={open} className={"event " + event.type}>
       <summary>
         <div className="row">
           <b>{event.agent}</b>
           <small>{event.type}</small>
-          <time>{event.time.slice(11, 19)}</time>
+          <time dateTime={event.time}>
+            {new Date(event.time).toLocaleTimeString("en-GB")}
+          </time>
           {receipt && (
             <span className={receipt.delta > 0 ? "green" : "redText"}>
               {receipt.before} → {receipt.after}
@@ -320,53 +350,251 @@ function Activity({ event }: { event: Event }) {
     </details>
   );
 }
-function Directory({ agents }: { agents: Snapshot["agents"] }) {
+type View = "mission" | "directory" | "activity" | "lab";
+const navigation = [
+  { id: "mission", title: "Mission control", icon: Layers },
+  { id: "directory", title: "Agent directory", icon: Network },
+  { id: "activity", title: "Activity log", icon: Pulse },
+  { id: "lab", title: "Attack lab", icon: FlaskConical },
+] as const;
+const attacks = ["impersonation", "fake-reviews", "bad-work"] as const;
+const capabilityLabel = {
+  normalize_demand: "Normalize demand",
+  plan_dispatch: "Plan dispatch",
+  verify_dispatch: "Verify dispatch",
+  review: "Submit claims",
+};
+
+function Directory({
+  agents,
+  selected,
+}: {
+  agents: Agent[];
+  selected?: string;
+}) {
   return (
     <section className="directory">
       <div className="sectionHead">
-        <h2>
-          <Network />
-          Agent directory
-        </h2>
-        <small>Capability trust · quarantine below 40</small>
+        <h2>Registered agents</h2>
+        <small>Quarantine below 40 trust</small>
       </div>
-      <div className="agents">
-        {agents.map((a) => (
-          <details key={a.id} className="agent">
-            <summary>
+      <div className="agentRow heading">
+        <span>Agent</span>
+        <span>Capability</span>
+        <span>Trust</span>
+        <span>Status</span>
+      </div>
+      {agents.map((a) => (
+        <details className="agent" key={a.id} open={selected === a.id}>
+          <summary className="agentRow">
+            <span className="agentName">
               <span className="avatar">{a.id.slice(0, 2).toUpperCase()}</span>
-              <div>
+              <span>
                 <b>{a.id}</b>
                 <small>{a.owner}</small>
-              </div>
-              <div className="score">
-                <b
-                  className={
-                    a.score < 40 ? "redText" : a.score > 50 ? "green" : ""
-                  }
-                >
-                  {a.score}
-                </b>
-                <small>{a.status}</small>
-              </div>
-            </summary>
-            <meter
-              aria-label={a.id + " capability trust"}
-              min={0}
-              max={100}
-              value={a.score}
-              low={40}
-              optimum={100}
-            />
-            <div className="scope">
-              {a.capability} · {a.scope}
-              <small>Ed25519 fingerprint</small>
-              <code>{a.fingerprint}</code>
-            </div>
-          </details>
-        ))}
-      </div>
+              </span>
+            </span>
+            <span className="capability">{capabilityLabel[a.capability]}</span>
+            <span className="score">
+              <b
+                className={
+                  a.score < 40 ? "redText" : a.score > 50 ? "green" : ""
+                }
+              >
+                {a.score}
+              </b>
+              <meter
+                aria-label={a.id + " capability trust"}
+                min={0}
+                max={100}
+                value={a.score}
+                low={40}
+                optimum={100}
+              />
+            </span>
+            <span className="agentStatus">
+              {a.status}
+              <ChevronDown className="expand" />
+            </span>
+          </summary>
+          <div className="scope">
+            {a.capability} · {a.scope}
+            <small>Ed25519 fingerprint</small>
+            <code>{a.fingerprint}</code>
+          </div>
+        </details>
+      ))}
     </section>
+  );
+}
+
+function Timeline({
+  run,
+  fixture,
+  selected,
+}: {
+  run?: Snapshot;
+  fixture: Fixture;
+  selected?: number;
+}) {
+  const [filter, setFilter] = useState("All");
+  const events =
+    run?.events.map((event, index) => ({ event, index })).reverse() ?? [];
+  const filtered = events.filter(
+    ({ event }) =>
+      filter === "All" ||
+      (filter === "Receipts" ? event.receipt : event.type === filter),
+  );
+  return (
+    <section className="feed">
+      <div className="sectionHead">
+        <h2>{run ? "Execution timeline" : "Shelter reports"}</h2>
+        {run ? (
+          <label className="filter">
+            <ListFilter />
+            <select
+              aria-label="Filter events"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              {["All", "Discovery", "Receipts", "Rejected"].map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <small>Source messages</small>
+        )}
+      </div>
+      {run ? (
+        filtered.length ? (
+          filtered.map(({ event, index }) => (
+            <Activity key={index} event={event} open={selected === index} />
+          ))
+        ) : (
+          <p>No matching events.</p>
+        )
+      ) : (
+        fixture.reports.map((r) => (
+          <div key={r.id} className="report">
+            <ClipboardList />
+            <code>{r.source}</code>
+            <span>{r.message}</span>
+          </div>
+        ))
+      )}
+    </section>
+  );
+}
+
+function SearchBox({
+  agents,
+  run,
+  choose,
+}: {
+  agents: Agent[];
+  run?: Snapshot;
+  choose: (view: View, selection?: string | number) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const term = query.trim().toLowerCase();
+  const matches = (value: string) => value.toLowerCase().includes(term);
+  const results = [
+    ...navigation
+      .filter((item) => matches(item.title))
+      .map((item) => ({
+        label: item.title,
+        info: "Workspace",
+        icon: item.icon,
+        view: item.id,
+        selection: undefined,
+      })),
+    ...agents
+      .filter((a) =>
+        matches(
+          [
+            a.id,
+            a.owner,
+            capabilityLabel[a.capability],
+            a.scope,
+            a.fingerprint,
+          ].join(" "),
+        ),
+      )
+      .map((a) => ({
+        label: a.id,
+        info: a.owner,
+        icon: Network,
+        view: "directory" as const,
+        selection: a.id,
+      })),
+    ...(run?.events ?? [])
+      .map((event, index) => ({ event, index }))
+      .reverse()
+      .filter(({ event }) =>
+        matches(
+          [event.summary, event.agent, event.type, event.receipt?.id].join(" "),
+        ),
+      )
+      .map(({ event, index }) => ({
+        label: event.agent + " · " + event.type,
+        info: event.summary,
+        icon: FileCheck2,
+        view: "activity" as const,
+        selection: index,
+      })),
+  ];
+  const clear = () => setQuery("");
+  function openResult(result: (typeof results)[number]) {
+    choose(result.view, result.selection);
+    clear();
+  }
+  return (
+    <div
+      className="search"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) clear();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") clear();
+      }}
+    >
+      <Search />
+      <input
+        aria-label="Search agents and activity"
+        placeholder="Search agents and activity"
+        value={query}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && term && results.length) {
+            event.preventDefault();
+            openResult(results[0]);
+          }
+        }}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      {query && (
+        <button aria-label="Clear search" onClick={clear}>
+          <X />
+        </button>
+      )}
+      {term && (
+        <div className="results">
+          {results.length ? (
+            results.map((r, index) => (
+              <button key={index} onClick={() => openResult(r)}>
+                <r.icon />
+                <span>
+                  <b>{r.label}</b>
+                  <small>{r.info}</small>
+                </span>
+              </button>
+            ))
+          ) : (
+            <p>No matches for “{query}”</p>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 function App() {
@@ -374,6 +602,25 @@ function App() {
   const [run, setRun] = useState<Snapshot>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [view, setView] = useState<View>("mission");
+  const [selection, setSelection] = useState<string | number>();
+  const [menu, setMenu] = useState(false);
+  const guide = useRef<HTMLDialogElement>(null);
+  const workspace = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (selection === undefined) return;
+    const match =
+      workspace.current?.querySelector<HTMLDetailsElement>("details[open]");
+    match?.scrollIntoView({ block: "center" });
+    match?.querySelector("summary")?.focus({ preventScroll: true });
+  }, [selection, view]);
+  function choose(next: View, item?: string | number) {
+    setView(next);
+    setSelection(item);
+    setMenu(false);
+    workspace.current?.scrollTo(0, 0);
+    window.scrollTo(0, 0);
+  }
   const token = useRef("");
   const active = run?.status === "running";
   const id = run?.id;
@@ -417,13 +664,7 @@ function App() {
       });
       token.current = result.token;
       setRun(result.run);
-      if (scenario !== "teamwork")
-        document.getElementById("mission")?.scrollIntoView({
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-            .matches
-            ? "instant"
-            : "smooth",
-        });
+      choose("mission");
     } catch (e) {
       setError(String(e));
     } finally {
@@ -449,61 +690,144 @@ function App() {
   if (!info)
     return <main role="status">{error || "Connecting to PactMesh…"}</main>;
   const status = run?.status ?? "ready";
+  const agents = run?.agents ?? info.agents;
+  const title =
+    view === "mission"
+      ? "Operation Last Mile"
+      : navigation.find((item) => item.id === view)?.title;
+  const attackEvents =
+    run?.events.filter((e) =>
+      ["Rejected", "Protection", "Quarantine"].includes(e.type),
+    ) ?? [];
   return (
     <>
       <header>
-        <div className="container bar">
-          <div className="brand">
-            <span className="logo">
-              <i />
-              <i />
-              <i />
-            </span>
-            PactMesh
-          </div>
-          <nav>
-            <a href="#mission">
-              <Layers />
-              Mission control
-            </a>
-            <a href="#lab">
-              <ShieldCheck />
-              Attack lab
-            </a>
-            <a href="#directory">
-              <Network />
-              Agent directory
-            </a>
-          </nav>
-          <div className="runtime">
-            <span />
-            Deterministic tools
-          </div>
+        <button
+          className="menuButton"
+          aria-label="Navigation menu"
+          aria-expanded={menu}
+          onClick={() => setMenu(!menu)}
+        >
+          <Menu />
+        </button>
+        <div className="brand">
+          <span className="logo">
+            <i />
+            <i />
+            <i />
+          </span>
+          PactMesh
         </div>
+        <SearchBox agents={agents} run={run} choose={choose} />
+        <button
+          className="mobileRun"
+          disabled={busy || active}
+          onClick={() => start("teamwork")}
+        >
+          <Play fill="currentColor" /> Run mission
+        </button>
+        <div className="runtime">
+          <span />
+          Deterministic tools
+        </div>
+        <button
+          className="help"
+          aria-label="How PactMesh works"
+          title="How PactMesh works"
+          onClick={() => guide.current?.showModal()}
+        >
+          <CircleHelp />
+        </button>
       </header>
-      <main className="container" id="mission">
+      <dialog ref={guide} aria-labelledby="guide-title">
+        <div className="dialogBody">
+          <div className="sectionHead">
+            <h2 id="guide-title">How PactMesh works</h2>
+            <button aria-label="Close" onClick={() => guide.current?.close()}>
+              <X />
+            </button>
+          </div>
+          <p>
+            Run a fictional relief mission or choose an attack. Each run starts
+            with 50 trust per agent. Select a stage to inspect its candidates
+            and permissions.
+          </p>
+          <p>
+            Agents sign results with Ed25519. The supervisor checks the
+            signature and the work. Verified contributions earn 5 points.
+            Invalid work costs 15 and authenticated abuse costs 10. Scores below
+            40 trigger quarantine.
+          </p>
+          <p>
+            Stop cancels remaining work. Expand activity entries to inspect
+            assignments and receipts, or export the full run as JSON.
+          </p>
+        </div>
+      </dialog>
+      {menu && (
+        <button
+          className="backdrop"
+          aria-label="Close navigation"
+          onClick={() => setMenu(false)}
+        />
+      )}
+      <aside className={menu ? "visible" : ""}>
+        <button
+          className="primary"
+          disabled={busy || active}
+          onClick={() => start("teamwork")}
+        >
+          <Play fill="currentColor" />
+          Run mission
+        </button>
+        <nav aria-label="Workspace">
+          {navigation.map(({ id, icon: Icon, title }) => (
+            <button
+              key={id}
+              aria-current={id === view ? "page" : undefined}
+              onClick={() => choose(id)}
+            >
+              <Icon />
+              {title}
+            </button>
+          ))}
+        </nav>
+        <div className="quick">
+          <h3>Simulate an attack</h3>
+          {attacks.map((s) => {
+            const Icon = attackIcons[s];
+            return (
+              <button
+                key={s}
+                disabled={busy || active}
+                className={run?.scenario === s ? "selected" : ""}
+                onClick={() => start(s)}
+              >
+                <Icon />
+                {labels[s]}
+              </button>
+            );
+          })}
+        </div>
+        <div className="sidebarNote">
+          <Boxes />
+          <span>Fictional logistics simulation</span>
+        </div>
+      </aside>
+      <main ref={workspace}>
         <div className="title">
-          <div>
-            <h1>Operation Last Mile</h1>
-            <p>
-              Relief logistics simulation · {info.fixture.reports.length}{" "}
-              shelters · {info.fixture.roads.filter((r) => !r.open).length}{" "}
-              blocked road
-              {info.fixture.roads.filter((r) => !r.open).length === 1
-                ? ""
-                : "s"}
-            </p>
+          <div className="headingLine">
+            <h1>{title}</h1>
+            {(view === "mission" || run) && (
+              <span className={"badge " + status} role="status">
+                {status}
+              </span>
+            )}
           </div>
           <div className="controls">
-            <button
-              disabled={busy || active}
-              className="primary"
-              onClick={() => start("teamwork")}
-            >
-              <Play fill="currentColor" /> Run mission
-            </button>
             <button disabled={busy || !active} className="stop" onClick={stop}>
-              <Square fill="currentColor" /> Stop
+              <Square fill="currentColor" />
+              Stop
             </button>
             <button
               disabled={busy || active || !run}
@@ -511,15 +835,18 @@ function App() {
                 setRun(undefined);
                 setError("");
                 token.current = "";
+                choose("mission");
               }}
             >
-              <RotateCcw /> Reset
+              <RotateCcw />
+              Reset
             </button>
             <button
               disabled={!run || active}
               onClick={() => run && download(run)}
             >
-              <Download /> Export evidence
+              <Download />
+              Export evidence
             </button>
           </div>
         </div>
@@ -528,130 +855,72 @@ function App() {
             {error}
           </p>
         )}
-        <div className="grid">
-          <Dispatch fixture={info.fixture} run={run} />
-          <section className="monitor">
-            <div className="sectionHead">
-              <h2>
-                <Pulse />
-                Mission activity
-              </h2>
-              <span className={"badge " + status} role="status">
-                {status}
-              </span>
-            </div>
-            <Handoffs
-              events={run?.events ?? []}
-              agents={run?.agents ?? info.agents}
-            />
-            <div className="feed" key={run?.id}>
-              {run ? (
-                <>
-                  <div className="scenario">
-                    {run.scenario === "teamwork"
-                      ? "Teamwork"
-                      : labels[run.scenario]}{" "}
-                    · {run.receipts.length} receipts
-                  </div>
-                  {run.events.some((e) => e.type === "Rejected") && (
-                    <div className="attackResults">
-                      {run.events
-                        .filter(
-                          (e) =>
-                            e.type === "Rejected" ||
-                            e.type === "Protection" ||
-                            e.type === "Quarantine",
-                        )
-                        .map((event, index) => (
-                          <Activity key={index} event={event} />
-                        ))}
-                    </div>
-                  )}
-                  <h3>Execution timeline</h3>
-                  {run.events
-                    .map((event, index) => ({ event, index }))
-                    .reverse()
-                    .map(({ event, index }) => (
-                      <Activity key={index} event={event} />
-                    ))}
-                </>
-              ) : (
-                <>
-                  <h3>Shelter reports</h3>
-                  {info.fixture.reports.map((r) => (
-                    <div key={r.id} className="report">
-                      <code>{r.source}</code> {r.message}
-                    </div>
-                  ))}
-                  <p>
-                    Select a stage to inspect its candidates. Run the mission to
-                    see signed handoffs and trust changes here.
-                  </p>
-                </>
-              )}
-            </div>
-          </section>
-        </div>
-        <section className="lab" id="lab">
-          <div className="sectionHead">
-            <h2>
-              <ShieldCheck />
-              Attack lab
-            </h2>
-            <small>Each simulation starts with fresh scores of 50</small>
-          </div>
-          <div className="attackCards">
-            {(["impersonation", "fake-reviews", "bad-work"] as const).map(
-              (s) => {
-                const Icon = attackIcons[s];
-                const rejected =
-                  run?.scenario === s
-                    ? run.events.filter(
-                        (e) => e.type === "Rejected" && e.receipt,
-                      )
-                    : [];
-                return (
-                  <button
-                    className={run?.scenario === s ? "selected" : ""}
-                    disabled={busy || active}
-                    key={s}
-                    onClick={() => start(s)}
-                  >
-                    <span className="attackIcon">
-                      <Icon />
-                    </span>
-                    <span>
-                      <b>{labels[s]}</b>
-                      <small>{explain[s]}</small>
-                      {rejected.length > 0 && (
-                        <small className="outcome">
-                          {rejected
-                            .map(
-                              (e) =>
-                                e.agent +
-                                " " +
-                                e.receipt?.before +
-                                " → " +
-                                e.receipt?.after,
-                            )
-                            .join(" · ")}
-                        </small>
-                      )}
-                    </span>
-                    <ArrowUpRight />
-                  </button>
-                );
-              },
+        {view === "mission" && (
+          <>
+            {attackEvents.length > 0 && (
+              <section className="attackResults">
+                <div className="sectionHead">
+                  <h2>
+                    <ShieldX />
+                    {run && labels[run.scenario]}
+                  </h2>
+                  <small>{run?.receipts.length} receipts</small>
+                </div>
+                {attackEvents.map((event, index) => (
+                  <Activity event={event} key={index} />
+                ))}
+              </section>
             )}
-          </div>
-        </section>
-        <div id="directory">
-          <Directory agents={run?.agents ?? info.agents} />
-        </div>
-        <footer>
-          Synthetic data · Planned allocations only · Ed25519 signatures ·
-          In-memory run history
-        </footer>
+            <section className="network">
+              <div className="sectionHead">
+                <h2>Agent handoffs</h2>
+                <button onClick={() => choose("directory")}>
+                  View agents
+                  <ArrowRight />
+                </button>
+              </div>
+              <Handoffs events={run?.events ?? []} agents={agents} />
+            </section>
+            <Dispatch fixture={info.fixture} run={run} />
+          </>
+        )}
+        {view === "directory" && (
+          <Directory
+            key={String(selection)}
+            agents={agents}
+            selected={typeof selection === "string" ? selection : undefined}
+          />
+        )}
+        {view === "lab" && (
+          <section className="lab">
+            <p>Each attack starts a fresh mission with 50 trust per agent.</p>
+            {attacks.map((s) => {
+              const Icon = attackIcons[s];
+              return (
+                <button
+                  key={s}
+                  disabled={busy || active}
+                  onClick={() => start(s)}
+                >
+                  <Icon />
+                  <span>
+                    <b>{labels[s]}</b>
+                    <small>{explain[s]}</small>
+                  </span>
+                  <ArrowRight />
+                </button>
+              );
+            })}
+          </section>
+        )}
+        {(view === "mission" || view === "activity") && (
+          <Timeline
+            key={run?.id + ":" + selection}
+            fixture={info.fixture}
+            run={run}
+            selected={typeof selection === "number" ? selection : undefined}
+          />
+        )}
       </main>
     </>
   );
