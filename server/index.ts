@@ -1,6 +1,7 @@
 import express from "express";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { resolve } from "node:path";
+import { revise } from "./changes";
 import { Run } from "./engine";
 import { scenarios, type Scenario } from "./network";
 import fixture from "../fixtures/mission.json";
@@ -36,7 +37,13 @@ app.get("/api/network", (_req, res) =>
 );
 app.post("/api/runs", (req, res) => {
   const scenario = req.body?.scenario as Scenario;
-  if (!scenarios.includes(scenario) || Object.keys(req.body).length !== 1) {
+  const changes = req.body?.changes;
+  const revised = changes === undefined ? undefined : revise(fixture, changes);
+  if (
+    !scenarios.includes(scenario) ||
+    Object.keys(req.body).length !== (changes === undefined ? 1 : 2) ||
+    (changes !== undefined && (scenario !== "teamwork" || !revised))
+  ) {
     res.status(400).json({ error: "Choose one supported scenario" });
     return;
   }
@@ -45,7 +52,7 @@ app.post("/api/runs", (req, res) => {
     res.status(429).json({ error: "Run capacity reached. Try again later." });
     return;
   }
-  const run = new Run(scenario);
+  const run = new Run(scenario, fixture, 650, revised ?? undefined);
   const token = randomBytes(32);
   runs.set(run.id, { run, token, expires: Date.now() + ttl });
   res.status(202).json({ run: run.snapshot(), token: token.toString("hex") });

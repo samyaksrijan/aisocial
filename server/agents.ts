@@ -49,6 +49,7 @@ export function dispatchStage(
   assignment: Assignment,
   input: DispatchInput,
   fixture: Fixture,
+  auditId = "audit",
 ) {
   const actor = assignment.assigneeId;
   const proposed = dispatch(input.demand, input.stock, input.roads);
@@ -66,7 +67,7 @@ export function dispatchStage(
   const auditInput = { ...input, plan, reports: fixture.reports };
   return {
     plan,
-    assignment: network.discover(actor, "verify_dispatch", auditInput, "audit"),
+    assignment: network.discover(actor, "verify_dispatch", auditInput, auditId),
   };
 }
 

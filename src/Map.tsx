@@ -7,12 +7,24 @@ const nodes: Record<string, { x: number; y: number; name: string }> = {
   E: { x: 502, y: 154, name: "East" },
   S: { x: 502, y: 252, name: "South" },
 };
-export function MapView({ fixture, plan }: { fixture: Fixture; plan?: Plan }) {
+export function MapView({
+  fixture,
+  plan,
+  selected,
+  onSelect,
+  comparison,
+}: {
+  fixture: Fixture;
+  plan?: Plan;
+  selected?: string;
+  onSelect?: (id: string) => void;
+  comparison?: Plan;
+}) {
   return (
     <svg
       className="map"
-      viewBox="0 0 620 304"
-      role="img"
+      viewBox="0 0 640 304"
+      role="group"
       aria-label="Road network from warehouse to three shelters. Red dashed roads are blocked."
     >
       {fixture.roads.map(({ a, b, open, minutes }) => {
@@ -23,17 +35,28 @@ export function MapView({ fixture, plan }: { fixture: Fixture; plan?: Plan }) {
         const y = direct ? 42 : (from.y + to.y) / 2;
         const active = plan?.routes.some(
           (r) =>
-            r.kits > 0 &&
+            (!selected || selected === r.id) &&
             r.path.some(
               (node, index) =>
                 (node === a && r.path[index + 1] === b) ||
                 (node === b && r.path[index + 1] === a),
             ),
         );
+        const rejected = comparison?.routes.some((r) =>
+          r.path.some((v, i) => v === a && r.path[i + 1] === b),
+        );
         return (
           <g
             key={a + b}
-            className={!open ? "blocked" : active ? "active" : "road"}
+            className={
+              rejected && !open
+                ? "blocked rejectedRoad"
+                : !open
+                  ? "blocked"
+                  : active
+                    ? "active"
+                    : "road"
+            }
           >
             {direct ? (
               <path d="M91 151 Q225 -24 502 41" fill="none" />
@@ -63,7 +86,21 @@ export function MapView({ fixture, plan }: { fixture: Fixture; plan?: Plan }) {
           <g
             key={id}
             transform={`translate(${x} ${y})`}
-            className={id === "W" ? "warehouse" : "node"}
+            className={
+              id === "W"
+                ? "warehouse"
+                : "node" + (selected === id ? " focused" : "")
+            }
+            role={source && onSelect ? "button" : undefined}
+            aria-label={source && onSelect ? name : undefined}
+            tabIndex={source && onSelect ? 0 : undefined}
+            onClick={() => source && onSelect?.(id)}
+            onKeyDown={(e) => {
+              if (source && (e.key === "Enter" || e.key === " ")) {
+                e.preventDefault();
+                onSelect?.(id);
+              }
+            }}
           >
             <circle r="24" className="halo" />
             <circle r="17" />

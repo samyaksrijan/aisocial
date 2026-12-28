@@ -26,6 +26,7 @@ export const scopes = {
   normalize_demand: "reports:read",
   plan_dispatch: "roads:read",
   verify_dispatch: "dispatch:audit",
+  assess_impact: "conditions:read",
   review: "claims:submit",
 } as const;
 export type Capability = keyof typeof scopes;
@@ -34,6 +35,7 @@ const roster: [string, string, Capability, string][] = [
   ["Wayfinder", "RouteWorks", "plan_dispatch", "roads:read"],
   ["Navigator", "TransitLab", "plan_dispatch", "roads:read"],
   ["Sentinel", "ReliefAudit", "verify_dispatch", "dispatch:audit"],
+  ["Relay", "RoadWatch", "assess_impact", "conditions:read"],
   ["Scout", "LocalMaps", "plan_dispatch", "reports:read"],
   ["Slip", "Shortcut Labs", "plan_dispatch", "roads:read"],
   ["Mimic", "Shadow Works", "plan_dispatch", "roads:read"],
