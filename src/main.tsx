@@ -158,13 +158,11 @@ function Handoffs({ events, agents }: { events: Event[]; agents: Agent[] }) {
       ["normalize_demand", "plan_dispatch", "verify_dispatch"][selection],
   );
 
-  const selected = events
-    .filter((e) => e.type === "Discovery")
-    .map(
-      (e) =>
-        (e.evidence as { assignment: { assigneeId: string; stageId: string } })
-          .assignment,
-    );
+  const selected = discovery.map(
+    (e) =>
+      (e.evidence as { assignment: { assigneeId: string; stageId: string } })
+        .assignment,
+  );
   return (
     <>
       <div className="flow" aria-label="Agent network">
@@ -177,16 +175,22 @@ function Handoffs({ events, agents }: { events: Event[]; agents: Agent[] }) {
           const agent = stage?.assigneeId;
           const score = agents.find((a) => a.id === agent)?.score;
           const Icon = icons[i];
-          const result = events.find((e) => e.receipt?.agent === agent);
+          const result =
+            stage &&
+            events.find(
+              (e) =>
+                e.receipt?.stageId === stage.stageId &&
+                e.receipt.agent === agent,
+            );
+          const stopped = events.some(
+            (e) => e.type === "Stopped" || e.type === "Failure",
+          );
           const status =
             result?.type === "Verified"
               ? "verified"
               : result
                 ? "rejected"
-                : agent &&
-                    !events.some(
-                      (e) => e.type === "Stopped" || e.type === "Failure",
-                    )
+                : agent && !stopped
                   ? "working"
                   : "";
           return (
@@ -204,7 +208,7 @@ function Handoffs({ events, agents }: { events: Event[]; agents: Agent[] }) {
                 {status === "rejected" && <X className="result" />}
               </span>
               <small>{title}</small>
-              <b>{agent ?? "Awaiting match"}</b>
+              <b>{agent ?? (stopped ? "Unassigned" : "Awaiting match")}</b>
               {agent && <small className="trust">{score} trust</small>}
             </button>
           );
@@ -414,14 +418,12 @@ function App() {
       token.current = result.token;
       setRun(result.run);
       if (scenario !== "teamwork")
-        document
-          .getElementById("mission")
-          ?.scrollIntoView({
-            behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-              .matches
-              ? "instant"
-              : "smooth",
-          });
+        document.getElementById("mission")?.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+            .matches
+            ? "instant"
+            : "smooth",
+        });
     } catch (e) {
       setError(String(e));
     } finally {
