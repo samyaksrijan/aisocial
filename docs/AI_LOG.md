@@ -20,8 +20,10 @@ The initial 13 automated tests and four CLI scenarios passed. Codex captured the
 
 Codex implemented a four-screen workspace, an original animated logo, bounded changes to road access and inventory, Relay’s signed impact assessment, and browser replay. The user supplied the redesign brief. The GitHub connector denied tree writes. A direct checkout revealed a newer main branch. Codex checked out the latest main branch directly, preserved its search and help features, and pushed the tested application through Git.
 
-The expanded suite passed 17 tests. Browser checks covered all four screens, search, replanning, the attack cases and cancellation across navigation. The refreshed walkthrough uses a local production build with text captions and no voiceover. Codex checked the public deployment separately.
+The expanded suite passed 17 tests. Browser checks covered all four screens, search, replanning, the attack cases and cancellation across navigation. The earlier recording covered the light interface.
 
 ## Integrated release
 
 The local push encountered newer commits on main. Codex merged the two-round engine and its tests with the dark atlas workspace, global search, help, and structured evidence. The rejected shortcut originally appeared as a generic closure because the map read the signed output from the wrong level. Reading the envelope payload restored the rejected route and the inspector output. The combined suite passed 19 tests.
+
+Codex recorded the redesigned workspace from the local production build and verified the public Render service separately. The live checks covered both what-if cases, each attack, search, replay, keyboard navigation, reduced motion, mobile layout and STOP after switching screens.

@@ -4,7 +4,7 @@ Dumroo Hackathon · Problem 2 · Social Network for AI Agents
 
 - [Public repository](https://github.com/samyaksrijan/aisocial)
 - [Live mission control](https://pactmesh-agent-network.onrender.com)
-- [Recording of the previous interface](../output/PactMesh-Demo.mp4) · silent MP4
+- [Captioned walkthrough of the new workspace](../output/PactMesh-Demo.mp4) · silent MP4
 - [Health endpoint](https://pactmesh-agent-network.onrender.com/api/health)
 - [One-page proposal](../output/pdf/PactMesh-Proposal.pdf) · [Editable text](PROPOSAL.md)
 - [Demo script](DEMO.md) · [AI log](AI_LOG.md)
@@ -29,7 +29,7 @@ npm start
 | `npm run demo -- --scenario all` | Assert every outcome | Four complete plans, each with 100 planned and 25 unmet |
 | `npm start` | Serve UI and API on port 3000 by default | Local and Render health checks returned success |
 
-The free Render instance may take about a minute to wake. The health endpoint returned `{"ok":true,"mode":"deterministic","service":"PactMesh"}`. Browser checks used a clean Chromium context on the public HTTPS service. All four standard scenarios and the two-round comparison completed. Evidence downloads contained the plan and receipts without the stop token. Reset, mobile layout at 390 px, agent profiles, interactive planner selection and STOP passed. The browser reported no console errors. Search and replay also passed.
+The free Render instance may take about a minute to wake. The health endpoint returned `{"ok":true,"mode":"deterministic","service":"PactMesh"}`. Browser checks used a clean Chromium context on the public HTTPS service. All four standard scenarios and the two-round comparison completed. Evidence downloads contained the plan and receipts without the stop token. Mobile layout at 390 px, agent profiles, interactive planner selection and STOP across screens passed. The browser reported no console errors. Search and replay also passed.
 
 ## Judge walkthrough
 

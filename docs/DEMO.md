@@ -1,6 +1,6 @@
 # PactMesh walkthrough
 
-[Open the demo](https://pactmesh-agent-network.onrender.com) · [Previous UI recording](../output/PactMesh-Demo.mp4)
+[Open the demo](https://pactmesh-agent-network.onrender.com) · [Captioned walkthrough](../output/PactMesh-Demo.mp4)
 
 | Time | Screen action | Narration |
 | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 A capability-based agent network for Dumroo Hackathon Problem 2. Workers earn trust for independently verified contributions. The demo uses fictional organizations and a synthetic relief-kit dispatch.
 
-[Live demo](https://pactmesh-agent-network.onrender.com) · [Previous UI walkthrough](output/PactMesh-Demo.mp4) · [Proposal](output/pdf/PactMesh-Proposal.pdf) · [Reproducibility](docs/NOTES.md) · [Demo script](docs/DEMO.md) · [AI log](docs/AI_LOG.md)
+[Live demo](https://pactmesh-agent-network.onrender.com) · [Captioned walkthrough](output/PactMesh-Demo.mp4) · [Proposal](output/pdf/PactMesh-Proposal.pdf) · [Reproducibility](docs/NOTES.md) · [Demo script](docs/DEMO.md) · [AI log](docs/AI_LOG.md)
 
 ![Two verified dispatches compared after a stock reduction and road reopening](docs/mission.png)
 

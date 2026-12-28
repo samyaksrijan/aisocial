@@ -34,7 +34,6 @@ export function NetworkView({
   const matches = assignments.filter(
     (d) => d.assignment.requiredCapability === selected.capability,
   );
-  const ranks = matches.at(-1)?.candidates;
   const work = events
     .map((event, index) => ({ event, index }))
     .filter(
@@ -43,8 +42,12 @@ export function NetworkView({
         (event.type === "Discovery" &&
           (event.evidence as Discovery).assignment.assigneeId === selected.id),
     );
-  const eligible = (id: string) =>
-    ranks?.find((c) => c.id === id)?.reason ?? info.eligibility[id];
+  const eligible = (agent: (typeof roster)[number]) =>
+    assignments
+      .filter((d) => d.assignment.requiredCapability === agent.capability)
+      .at(-1)
+      ?.candidates.find((c) => c.id === agent.id)?.reason ??
+    info.eligibility[agent.id];
   const visible = roster.filter((a) =>
     [a.id, a.owner, a.capability, a.scope]
       .join(" ")
@@ -125,7 +128,7 @@ export function NetworkView({
                       const assigned = assignments.some(
                         (d) => d.assignment.assigneeId === a.id,
                       );
-                      const reason = eligible(a.id);
+                      const reason = eligible(a);
                       return (
                         <a
                           key={a.id}
