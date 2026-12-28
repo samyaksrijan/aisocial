@@ -130,6 +130,7 @@ export class Ledger {
       receipt,
       claim,
       rejection,
+      authenticated: true,
       target,
       before,
       after: this.score(target),

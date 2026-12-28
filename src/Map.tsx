@@ -7,12 +7,31 @@ const nodes: Record<string, { x: number; y: number; name: string }> = {
   E: { x: 502, y: 154, name: "East" },
   S: { x: 502, y: 252, name: "South" },
 };
-export function MapView({ fixture, plan }: { fixture: Fixture; plan?: Plan }) {
+export function MapView({
+  fixture,
+  plan,
+  selected,
+  select,
+  rejected,
+}: {
+  fixture: Fixture;
+  plan?: Plan;
+  selected?: string;
+  select?: (id: string) => void;
+  rejected?: Plan;
+}) {
+  const uses = (path: string[], a: string, b: string) =>
+    path.some(
+      (node, index) =>
+        (node === a && path[index + 1] === b) ||
+        (node === b && path[index + 1] === a),
+    );
+
   return (
     <svg
       className="map"
       viewBox="0 0 620 304"
-      role="img"
+      role="group"
       aria-label="Road network from warehouse to three shelters. Red dashed roads are blocked."
     >
       {fixture.roads.map(({ a, b, open, minutes }) => {
@@ -22,18 +41,22 @@ export function MapView({ fixture, plan }: { fixture: Fixture; plan?: Plan }) {
         const direct = a === "W" && b === "N";
         const y = direct ? 42 : (from.y + to.y) / 2;
         const active = plan?.routes.some(
-          (r) =>
-            r.kits > 0 &&
-            r.path.some(
-              (node, index) =>
-                (node === a && r.path[index + 1] === b) ||
-                (node === b && r.path[index + 1] === a),
-            ),
+          (r) => (!selected || r.id === selected) && uses(r.path, a, b),
         );
+        const invalid =
+          !open && rejected?.routes.some((r) => uses(r.path, a, b));
         return (
           <g
             key={a + b}
-            className={!open ? "blocked" : active ? "active" : "road"}
+            className={
+              invalid
+                ? "blocked invalid"
+                : !open
+                  ? "blocked"
+                  : active
+                    ? "active"
+                    : "road"
+            }
           >
             {direct ? (
               <path d="M91 151 Q225 -24 502 41" fill="none" />
@@ -42,14 +65,15 @@ export function MapView({ fixture, plan }: { fixture: Fixture; plan?: Plan }) {
             )}
             <g transform={`translate(${x} ${y})`}>
               <rect
-                x={open ? -31 : -56}
+                x={open ? -31 : -59}
                 y="-13"
-                width={open ? 62 : 112}
+                width={open ? 62 : 118}
                 height="26"
                 rx="7"
               />
               <text y="5" textAnchor="middle">
-                {minutes} min{open ? "" : " · Blocked"}
+                {minutes} min
+                {invalid ? " · Rejected" : open ? "" : " · Blocked"}
               </text>
             </g>
           </g>
@@ -62,8 +86,29 @@ export function MapView({ fixture, plan }: { fixture: Fixture; plan?: Plan }) {
         return (
           <g
             key={id}
+            role={source && select ? "button" : undefined}
+            tabIndex={source && select ? 0 : undefined}
+            aria-label={source && select ? "Select " + name : undefined}
+            aria-pressed={source && select ? selected === id : undefined}
+            onClick={source && select ? () => select(id) : undefined}
+            onKeyDown={
+              source && select
+                ? (event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      select(id);
+                    }
+                  }
+                : undefined
+            }
             transform={`translate(${x} ${y})`}
-            className={id === "W" ? "warehouse" : "node"}
+            className={
+              id === "W"
+                ? "warehouse"
+                : selected === id
+                  ? "node selected"
+                  : "node"
+            }
           >
             <circle r="24" className="halo" />
             <circle r="17" />

@@ -16,7 +16,7 @@ export class Run extends Network {
   readonly done: Promise<void>;
   constructor(
     scenario: Scenario,
-    private fixture: Fixture = fixtureData,
+    private fixture: Fixture = structuredClone(fixtureData),
     private delay = 650,
   ) {
     const controller = new AbortController();

@@ -12,6 +12,29 @@ import { validateDemand, validatePlan, validateAudit } from "./validate";
 
 type DispatchInput = Pick<Fixture, "stock" | "roads"> & { demand: Demand[] };
 
+function allocationEvidence(plan: Plan, stock: number) {
+  let remaining = stock;
+  return plan.routes.map((route) => {
+    const before = remaining;
+    remaining -= route.kits;
+    return {
+      id: route.id,
+      priority: route.priority,
+      before,
+      after: remaining,
+      path: route.path,
+      minutes: route.minutes,
+      kits: route.kits,
+      unmet: route.unmet,
+      reason: !route.path.length
+        ? "No open route"
+        : route.unmet
+          ? "Insufficient stock"
+          : "Full demand served",
+    };
+  });
+}
+
 export function shortcut(plan: Plan) {
   return {
     ...plan,
@@ -60,6 +83,7 @@ export function dispatchStage(
     (candidate) => ({
       failure: validatePlan(fixture, candidate),
       reason: "Shortest open paths, stock and unmet demand verified",
+      decisions: allocationEvidence(candidate, input.stock),
     }),
   );
   if (!plan) return null;

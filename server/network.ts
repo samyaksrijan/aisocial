@@ -24,6 +24,12 @@ export type Event = {
   evidence: unknown;
   receipt?: Receipt;
 };
+export type Discovery = {
+  assignment: Assignment;
+  candidates: { id: string; score: number; reason: string }[];
+  input: unknown;
+  ranking: string;
+};
 export class Network {
   readonly ledger: Ledger;
   readonly events: Event[] = [];
@@ -72,12 +78,7 @@ export class Network {
       return this.scenario === "fake-reviews";
     return true;
   }
-  discover(
-    requester: string,
-    capability: Capability,
-    input: unknown,
-    stageId: string,
-  ) {
+  rank(capability: Capability) {
     const candidates = this.directory()
       .map((p) => {
         let reason = "Eligible";
@@ -93,6 +94,15 @@ export class Network {
           b.score - a.score ||
           b.id.localeCompare(a.id),
       );
+    return candidates;
+  }
+  discover(
+    requester: string,
+    capability: Capability,
+    input: unknown,
+    stageId: string,
+  ) {
+    const candidates = this.rank(capability);
     const winner = candidates.find((p) => p.reason === "Eligible");
     if (!winner) throw Error("No eligible " + capability);
     const assignment = assign(this.id, stageId, winner.id, capability, input);
@@ -117,7 +127,11 @@ export class Network {
     assignment: Assignment,
     principal: string,
     envelope: Envelope<T>,
-    validate: (result: T) => { failure: string | null; reason: string },
+    validate: (result: T) => {
+      failure: string | null;
+      reason: string;
+      decisions?: unknown;
+    },
   ) {
     this.signal.throwIfAborted();
     const checks = check(assignment, principal, envelope, this.consumed);
@@ -142,7 +156,7 @@ export class Network {
       );
       return null;
     }
-    const { failure, reason } = validate(result);
+    const { failure, reason, decisions } = validate(result);
     const receipt = this.ledger.record(
       assignment,
       principal,
@@ -154,7 +168,7 @@ export class Network {
       failure ? "Rejected" : "Verified",
       principal,
       failure ?? reason,
-      { checks, envelope },
+      { checks, envelope, decisions, supervisor: failure ?? reason },
       receipt,
     );
     return failure ? null : result;
