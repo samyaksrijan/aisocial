@@ -1,0 +1,15 @@
+{
+  "stock": 100,
+  "reports": [
+    {"id":"N","source":"N-01","message":"Shelter North requests 50 kits. Priority 3."},
+    {"id":"E","source":"E-02","message":"Shelter East requests 45 kits. Priority 2."},
+    {"id":"S","source":"S-03","message":"Shelter South requests 30 kits. Priority 1."}
+  ],
+  "roads": [
+    {"a":"W","b":"H","minutes":10,"open":true},
+    {"a":"H","b":"N","minutes":20,"open":true},
+    {"a":"H","b":"E","minutes":12,"open":true},
+    {"a":"W","b":"S","minutes":15,"open":true},
+    {"a":"W","b":"N","minutes":8,"open":false}
+  ]
+}
