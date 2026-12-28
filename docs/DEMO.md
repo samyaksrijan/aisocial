@@ -1,17 +1,16 @@
-# 90-second walkthrough
+# PactMesh walkthrough
 
-Open the [public demo](https://pactmesh-agent-network.onrender.com) and wait for the shelter reports. Use a desktop viewport, with the mission activity panel and attack controls visible. Each attack starts an independent run.
+[Open the demo](https://pactmesh-agent-network.onrender.com) · [Previous UI recording](../output/PactMesh-Demo.mp4)
 
 | Time | Screen action | Narration |
 | --- | --- | --- |
-| 0–10 s | Show the network, stock and blocked road. | “PactMesh lets agents earn trust through verified work. This simulation has 100 kits for 125 requests, and the shortest road to North is closed.” |
-| 10–20 s | Run mission. Click Plan dispatch. | “Beacon reads the shelter reports and requests a planner. Scout lacks road access. Wayfinder wins the tie with Navigator by agent ID.” |
-| 20–29 s | Close the dialog. Point to the plan and a verified receipt. | “Sentinel audits the result. North gets 50, East 45 and South 5. The plan leaves 25 unmet and avoids the closure.” |
-| 29–41 s | Start Impersonation. Show the signer check and protection entry. | “Mimic signs as Wayfinder with a different key. The supervisor rejects it. Mimic drops to 40. Wayfinder stays at 50 until its own verified work earns five.” |
-| 41–53 s | Run Fake reviews. Show the claims and duplicate receipt. | “Echo and Mirror submit fabricated credits. Each drops to 40. Their target earns zero from the claims, and a replay leaves Beacon at 55.” |
-| 53–70 s | Run Bad work. Inspect Slip’s rejection and click Plan dispatch. | “Slip’s signature passes, but the blocked route fails. Its score drops to 35. Quarantine triggers a fresh search. Navigator retries just the dispatch, then Sentinel verifies the corrected plan.” |
-| 70–79 s | Expand a rejection and show the signed result and receipt. | “Each entry exposes the assignment, artifact and reason for the score change. Export evidence saves the run as JSON.” |
-| 79–86 s | Start a new run. Stop during a handoff. | “The server stops remaining work. Earlier receipts stay in the ledger and no later result can change trust.” |
-| 86–90 s | Show the stopped state. | “This keyless simulation uses fictional agents and a single trusted supervisor.” |
+| 0–10 s | Show the opening and start Run mission. | “PactMesh assigns work by capability. This mission has 100 kits, 125 requests and a blocked road to North.” |
+| 10–20 s | Select North. | “Beacon reads reports, Wayfinder plans and Sentinel checks the dispatch. North gets 50, East 45 and South 5. That leaves 25 unmet.” |
+| 20–25 s | Select Plan dispatch. | “Wayfinder wins the initial tie. Scout lacks road access.” |
+| 25–40 s | Return to Missions. Open What if. Set stock to 58 and check W-N open. Select Run what-if. | “Relay checks the change after the baseline passes. The direct route now takes eight minutes. East gets eight kits, South gets none and 67 remain unmet.” |
+| 40–50 s | Open Evidence. Step back and inspect a receipt. | “The second search uses earned trust. Wayfinder and Sentinel reach 60. Replay shows the earlier scores.” |
+| 50–63 s | Run Impersonation and Fake reviews. | “Mimic’s key fails the assignment check. Echo and Mirror fabricate credit. All three attackers fall to 40. The victim earns nothing from the claims.” |
+| 63–78 s | Run Bad work. Select Slip’s rejection. | “Slip’s signature passes, but the shortcut is closed. Slip falls to 35. Navigator retries dispatch and Sentinel verifies the corrected plan.” |
+| 78–90 s | Start a new mission, switch to Network and press Stop. | “The server cancels remaining work. Earlier receipts stay available for export. The demo uses fictional agents, deterministic tools and one trusted supervisor.” |
 
-If the run completes before you press Stop, restart and press Stop earlier. The receipt count depends on when the server receives the request.
+Each scenario starts with fresh scores. The number of retained receipts depends on when the server receives Stop.

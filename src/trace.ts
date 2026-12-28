@@ -1,11 +1,11 @@
 import type { Snapshot } from "../server/engine";
 import type { Discovery, Event } from "../server/network";
-import type { Fixture, Plan, Route } from "../server/mission";
-import type { Changes } from "../server/fixture";
+import type { Fixture, Route } from "../server/mission";
+import type { Changes } from "../server/changes";
 export type Agent = Snapshot["agents"][number];
 export type Info = {
   fixture: Fixture;
-  baseline: Plan;
+
   agents: Agent[];
   eligibility: Record<string, string>;
 };
@@ -38,6 +38,7 @@ export const capabilities = {
   plan_dispatch: "Plan dispatch",
   verify_dispatch: "Audit plan",
   review: "Submit claims",
+  assess_impact: "Assess impact",
 };
 export const stages = [
   "normalize_demand",

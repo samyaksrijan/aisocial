@@ -14,4 +14,14 @@ Codex implemented the TypeScript service, deterministic workers, Ed25519 identit
 - A browser test initially used broad selectors that matched multiple discovery entries. Scoping the checks to the open dialog and expanded entry verified the actual recovery evidence.
 - The first recording showed rejection icons on unassigned stages after STOP. The UI matched an absent agent ID to events without receipts. Codex required a matching assignment stage and agent, then checked the corrected interface in a fresh run.
 
-The 13 automated tests and four CLI scenarios passed. Codex captured the live browser screenshot and prepared a one-page proposal from the verified outcomes. The 86-second walkthrough uses a Chromium recording of the hosted application, text captions and FFmpeg encoding. The recorded STOP retained one receipt.
+The initial 13 automated tests and four CLI scenarios passed. Codex captured the live browser screenshot and prepared a one-page proposal from the verified outcomes. The initial 86-second walkthrough uses a Chromium recording of the hosted application, text captions and FFmpeg encoding. The recorded STOP retained one receipt.
+
+## Upgrade
+
+Codex implemented a four-screen workspace, an original animated logo, bounded changes to road access and inventory, Relay’s signed impact assessment, and browser replay. The user supplied the redesign brief. The GitHub connector denied tree writes. A direct checkout revealed a newer main branch. Codex checked out the latest main branch directly, preserved its search and help features, and pushed the tested application through Git.
+
+The expanded suite passed 17 tests. Browser checks covered all four screens, search, replanning, the attack cases and cancellation across navigation. The refreshed walkthrough uses a local production build with text captions and no voiceover. Codex checked the public deployment separately.
+
+## Integrated release
+
+The local push encountered newer commits on main. Codex merged the two-round engine and its tests with the dark atlas workspace, global search, help, and structured evidence. The rejected shortcut originally appeared as a generic closure because the map read the signed output from the wrong level. Reading the envelope payload restored the rejected route and the inspector output. The combined suite passed 19 tests.

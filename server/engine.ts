@@ -1,3 +1,4 @@
+import { assessImpact } from "./changes";
 import { randomUUID } from "node:crypto";
 import { setTimeout as pause } from "node:timers/promises";
 import fixture from "../fixtures/mission.json";
@@ -12,12 +13,14 @@ export class Run extends Network {
   private controller: AbortController;
   private status: "running" | "complete" | "stopped" | "failed" = "running";
   private plan?: Plan;
+  private baseline?: Plan;
   private error?: string;
   readonly done: Promise<void>;
   constructor(
     scenario: Scenario,
     private fixture: Fixture = structuredClone(fixtureData),
     private delay = 650,
+    private revised?: Fixture,
   ) {
     const controller = new AbortController();
     super(randomUUID(), scenario, controller.signal);
@@ -49,6 +52,8 @@ export class Run extends Network {
       events: [...this.events],
       agents: this.directory(),
       plan: this.plan,
+      baseline: this.baseline,
+      revised: this.revised,
       receipts: this.ledger.receipts,
       fixture: this.fixture,
     };
@@ -134,10 +139,62 @@ export class Run extends Network {
       next = dispatchStage(this, assignment, input, this.fixture);
     }
     if (!next) throw Error("No valid plan");
-    const { plan } = next;
+    let { plan } = next;
     await this.wait();
     auditStage(this, next.assignment, input.demand, plan, this.fixture);
     this.signal.throwIfAborted();
+    if (this.revised) {
+      this.baseline = plan;
+      this.emit(
+        "Update",
+        "Supervisor",
+        "Conditions changed after baseline approval",
+        { base: this.fixture, revised: this.revised },
+      );
+      await this.wait();
+      const { actor, impact } = assessImpact(
+        this,
+        this.fixture,
+        this.revised,
+        plan,
+      );
+      const updated = {
+        ...input,
+        roads: this.revised.roads,
+        stock: this.revised.stock,
+      };
+      const task = this.discover(
+        actor,
+        "plan_dispatch",
+        updated,
+        "dispatch-revised",
+      );
+      await this.wait();
+      const replacement = dispatchStage(
+        this,
+        task,
+        updated,
+        this.revised,
+        "audit-revised",
+      );
+      if (!replacement) throw Error("Revised plan rejected");
+      await this.wait();
+      auditStage(
+        this,
+        replacement.assignment,
+        input.demand,
+        replacement.plan,
+        this.revised,
+      );
+      plan = replacement.plan;
+      this.fixture = this.revised;
+      this.emit(
+        "Comparison",
+        "Supervisor",
+        "Revised plan independently verified",
+        { impact, baseline: this.baseline, plan },
+      );
+    }
     this.plan = plan;
     this.status = "complete";
     this.emit(

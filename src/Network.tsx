@@ -17,7 +17,9 @@ export function NetworkView({
   const roster = run?.agents ?? info.agents;
   const events = run?.events ?? [];
   const assignments = discoveries(events);
-  const capability = stages.find((stage) => stage === selection);
+  const capability = Object.keys(capabilities).find(
+    (stage) => stage === selection,
+  );
   const selected =
     roster.find((a) => a.id === selection) ??
     roster.find(
@@ -112,41 +114,43 @@ export function NetworkView({
             <p>Run a mission to reveal the links between agents.</p>
           )}
           <div className="groups">
-            {[...stages, "review" as const].map((stage) => {
-              const group = visible.filter((a) => a.capability === stage);
-              if (!group.length) return null;
-              return (
-                <div key={stage} className="group">
-                  <h3>{capabilities[stage]}</h3>
-                  {group.map((a) => {
-                    const assigned = assignments.some(
-                      (d) => d.assignment.assigneeId === a.id,
-                    );
-                    const reason = eligible(a.id);
-                    return (
-                      <a
-                        key={a.id}
-                        className="agentNode"
-                        aria-current={selected.id === a.id}
-                        href={"#network/" + a.id}
-                      >
-                        <b>{a.id}</b>
-                        <span>{a.score}</span>
-                        <small>
-                          {a.status === "Quarantined"
-                            ? "Quarantined"
-                            : assigned
-                              ? "Assigned"
-                              : reason === "Eligible"
-                                ? "Eligible alternative"
-                                : reason}
-                        </small>
-                      </a>
-                    );
-                  })}
-                </div>
-              );
-            })}
+            {[...stages, "assess_impact" as const, "review" as const].map(
+              (stage) => {
+                const group = visible.filter((a) => a.capability === stage);
+                if (!group.length) return null;
+                return (
+                  <div key={stage} className="group">
+                    <h3>{capabilities[stage]}</h3>
+                    {group.map((a) => {
+                      const assigned = assignments.some(
+                        (d) => d.assignment.assigneeId === a.id,
+                      );
+                      const reason = eligible(a.id);
+                      return (
+                        <a
+                          key={a.id}
+                          className="agentNode"
+                          aria-current={selected.id === a.id}
+                          href={"#network/" + a.id}
+                        >
+                          <b>{a.id}</b>
+                          <span>{a.score}</span>
+                          <small>
+                            {a.status === "Quarantined"
+                              ? "Quarantined"
+                              : assigned
+                                ? "Assigned"
+                                : reason === "Eligible"
+                                  ? "Eligible alternative"
+                                  : reason}
+                          </small>
+                        </a>
+                      );
+                    })}
+                  </div>
+                );
+              },
+            )}
           </div>
           {!visible.length && <p>No matching agents.</p>}
         </section>

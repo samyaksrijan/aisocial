@@ -9,9 +9,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "start": "tsx server/index.ts",
-    "test": "tsx --test tests/*.test.ts",
-    "demo": "tsx scripts/demo.ts"
+    "start": "node --import tsx server/index.ts",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "demo": "node --import tsx scripts/demo.ts"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.1",

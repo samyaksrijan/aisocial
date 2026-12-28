@@ -80,10 +80,12 @@ export function Handoffs({ run }: { run?: Snapshot }) {
 
 function WhatIf({
   fixture,
+  baseline,
   start,
   disabled,
 }: {
   fixture: Fixture;
+  baseline: Fixture;
   start: Start;
   disabled: boolean;
 }) {
@@ -92,6 +94,9 @@ function WhatIf({
   const [roads, setRoads] = useState(() =>
     Object.fromEntries(fixture.roads.map((r) => [roadId(r), r.open])),
   );
+  const changed =
+    Number(stock) !== baseline.stock ||
+    baseline.roads.some((r) => roads[roadId(r)] !== r.open);
   return (
     <>
       <button disabled={disabled} onClick={() => ref.current?.showModal()}>
@@ -116,6 +121,9 @@ function WhatIf({
               <X />
             </button>
           </div>
+          <p>
+            Verify the baseline first, then replan with changed stock or roads.
+          </p>
           <label className="setting">
             Stock (0–200 kits)
             <input
@@ -144,7 +152,11 @@ function WhatIf({
               </span>
             </label>
           ))}
-          <button className="primary" disabled={disabled} type="submit">
+          <button
+            className="primary"
+            disabled={disabled || !changed}
+            type="submit"
+          >
             <Play />
             Run what-if
           </button>
@@ -179,7 +191,8 @@ export function Mission({
         e.receipt.capability === "plan_dispatch",
     )
     .map(facts)
-    .find((f) => f.decisions)
+    .filter((f) => f.decisions)
+    .at(-1)
     ?.decisions?.find((d) => d.id === selection);
   const route = plan?.routes.find((r) => r.id === selection);
   const total = fixture.reports.reduce(
@@ -216,6 +229,7 @@ export function Mission({
           <WhatIf
             key={run?.id}
             fixture={fixture}
+            baseline={info.fixture}
             start={start}
             disabled={disabled}
           />
@@ -230,6 +244,14 @@ export function Mission({
         </a>
       ) : null}
       <Handoffs run={run} />
+      {run?.baseline && (
+        <a className="notice impact" href="#network/Relay">
+          {run.receipts.some((r) => r.agent === "Relay")
+            ? "Relay assessed new conditions · Inspect impact"
+            : "Baseline verified · Conditions changed"}{" "}
+          <ArrowRight />
+        </a>
+      )}
       <div className="atlas">
         <section className="mapWrap">
           <div className="sectionHead">
@@ -276,7 +298,7 @@ export function Mission({
           </div>
           {fixture.reports.map((r) => {
             const row = plan?.routes.find((item) => item.id === r.id);
-            const base = info.baseline.routes.find((item) => item.id === r.id);
+            const base = run?.baseline?.routes.find((item) => item.id === r.id);
             return (
               <button
                 className="route"

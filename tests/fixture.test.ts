@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseRun, baseline } from "../server/fixture";
+import { parseRun } from "../server/fixture";
 import { Run } from "../server/engine";
 import { digest } from "../server/identity";
 
@@ -30,7 +30,7 @@ test("What-if validation bounds stock, road IDs and scenario eligibility", () =>
   assert.equal(parseRun(null), null);
   for (const stock of [0, 200])
     assert.equal(
-      parseRun({ ...valid, changes: { stock, roads: {} } })?.data.stock,
+      parseRun({ ...valid, changes: { stock, roads: {} } })?.revised?.stock,
       stock,
     );
 });
@@ -45,24 +45,27 @@ test("What-if inputs are isolated and signed decisions match their actual alloca
     original.data.roads.find((r) => r.a === "W" && r.b === "N")?.open,
     false,
   );
-  const run = new Run(changed.scenario, changed.data, 0);
+  const run = new Run(changed.scenario, changed.data, 0, changed.revised);
   await run.done;
-  const { events, plan, receipts } = run.snapshot();
+  const { events, plan, receipts, baseline } = run.snapshot();
   assert.deepEqual(
     plan?.routes.map((r) => r.kits),
     [50, 8, 0],
   );
   assert.deepEqual(
-    baseline.routes.map((r) => r.kits),
+    baseline!.routes.map((r) => r.kits),
     [50, 45, 5],
   );
   const discovery = events.find(
-    (e) => e.type === "Discovery" && e.agent === "Beacon",
+    (e) => e.type === "Discovery" && e.agent === "Relay",
   )!.evidence as { input: unknown };
-  assert.equal(receipts[1].inputDigest, digest(discovery.input));
-  assert.equal(receipts[1].outputDigest, digest(plan));
+  assert.equal(receipts[4].inputDigest, digest(discovery.input));
+  assert.equal(receipts[4].outputDigest, digest(plan));
   const evidence = events.find(
-    (e) => e.type === "Verified" && e.agent === "Wayfinder",
+    (e) =>
+      e.type === "Verified" &&
+      e.agent === "Wayfinder" &&
+      e.receipt?.stageId === "dispatch-revised",
   )!.evidence as { decisions: { before: number; after: number }[] };
   assert.deepEqual(
     evidence.decisions.map((d) => [d.before, d.after]),

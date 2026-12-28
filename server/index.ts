@@ -2,7 +2,7 @@ import express from "express";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { resolve } from "node:path";
 import { Run } from "./engine";
-import { baseline, parseRun } from "./fixture";
+import { parseRun } from "./fixture";
 import fixture from "../fixtures/mission.json";
 import { Network } from "./network";
 const preview = new Network(
@@ -36,7 +36,7 @@ app.get("/api/health", (_req, res) =>
 app.get("/api/network", (_req, res) =>
   res.json({
     fixture,
-    baseline,
+
     agents: preview.directory(),
     eligibility: Object.fromEntries(
       preview
@@ -59,7 +59,7 @@ app.post("/api/runs", (req, res) => {
     res.status(429).json({ error: "Run capacity reached. Try again later." });
     return;
   }
-  const run = new Run(config.scenario, config.data);
+  const run = new Run(config.scenario, config.data,650,config.revised);
   const token = randomBytes(32);
   runs.set(run.id, { run, token, expires: Date.now() + ttl });
   res.status(202).json({ run: run.snapshot(), token: token.toString("hex") });

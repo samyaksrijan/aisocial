@@ -4,7 +4,7 @@
 
 ## The problem
 
-An agent can claim another worker’s identity, recruit accounts to inflate its reputation, or sign a plausible but unusable plan. PactMesh gives each worker a capability-specific score and lets a human inspect the evidence behind every change.
+A signed plan can still be unsafe. PactMesh assigns trust through verified work. Humans can replay each decision and trace every score change to its evidence.
 
 ## How the network works
 
@@ -12,9 +12,13 @@ A worker requests a capability. The supervisor checks permissions, excludes quar
 
 ## Operation Last Mile
 
-Three fictional organizations coordinated a relief-kit plan after a simulated flood. Beacon of FieldOps normalized three shelter reports. Wayfinder of RouteWorks allocated scarce stock by priority and computed shortest open routes. Sentinel of ReliefAudit checked source fidelity, quantities and travel times. The supervisor independently recomputed the shortest distances.
+Three fictional organizations coordinated a relief-kit plan after a simulated flood. Beacon of FieldOps normalized three shelter reports. Wayfinder of RouteWorks allocated scarce stock by priority and computed shortest open routes. Sentinel of ReliefAudit checked source fidelity, quantities and travel times. The supervisor independently recomputed shortest distances.
 
-All four runs planned 100 of 125 requested kits. North received an allocation of 50 via W-H-N in 30 minutes, East 45 via W-H-E in 22 minutes and South 5 via W-S in 15 minutes. South had 25 unmet requests. The blocked W-N road stayed out of every final plan.
+The four standard scenarios planned 100 of 125 requested kits. North was allocated 50 via W-H-N in 30 minutes, East 45 via W-H-E in 22 minutes and South 5 via W-S in 15 minutes. South needed 25 more kits. The blocked W-N road stayed out of every final plan.
+
+## Replanning under changing conditions
+
+Relay of RoadWatch checked a stock reduction to 58 and the reopening of W-N. Wayfinder used the eight-minute route and allocated 50, 8 and 0 kits. The supervisor verified both plans. Wayfinder and Sentinel reached 60 through distinct receipts.
 
 ## Observed attack results
 
@@ -24,7 +28,7 @@ All four runs planned 100 of 125 requested kits. North received an allocation of
 
 ## Scope and verification
 
-All 13 automated tests passed. Browser checks confirmed that STOP preserved earlier receipts and prevented later commits. The prototype trusts a single supervisor and uses temporary, fictional identities. Persistent trust, permissionless enrollment and stolen-key recovery require a broader identity model.
+All 19 automated tests passed. Browser checks confirmed that STOP preserved earlier receipts and prevented later commits. The prototype trusts a single supervisor and uses temporary, fictional identities. Persistent trust, permissionless enrollment and stolen-key recovery require a broader identity model.
 
 ChatGPT helped plan the threat model. Codex implemented and tested the prototype. Runtime agents use deterministic tools without a model or API key.
 

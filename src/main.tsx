@@ -2,6 +2,9 @@ import { createRoot } from "react-dom/client";
 import { useEffect, useRef, useState } from "react";
 import {
   Activity,
+  Search,
+  CircleHelp,
+  X,
   FlaskConical,
   Network,
   Map,
@@ -46,7 +49,75 @@ function download(run: Snapshot) {
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+function SearchBox({
+  agents,
+  run,
+}: {
+  agents: Info["agents"];
+  run?: Snapshot;
+}) {
+  const [query, setQuery] = useState("");
+  const term = query.trim().toLowerCase();
+  const results = [
+    ...agents.map((a) => ({
+      title: a.id,
+      detail: a.owner,
+      link: "#network/" + a.id,
+      terms: [a.scope, a.capability, a.fingerprint, a.status].join(" "),
+    })),
+    ...(run?.events ?? [])
+      .map((e, i) => ({
+        title: e.agent + " · " + e.type,
+        detail: e.summary,
+        link: "#evidence/" + i,
+        terms: [e.receipt?.id, e.receipt?.taskId].join(" "),
+      }))
+      .reverse(),
+  ].filter((r) =>
+    [r.title, r.detail, r.terms].join(" ").toLowerCase().includes(term),
+  );
+  return (
+    <div
+      className="search global"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setQuery("");
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setQuery("");
+      }}
+    >
+      <Search />
+      <input
+        aria-label="Search agents and activity"
+        placeholder="Search agents and activity"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && term && results[0]) {
+            location.hash = results[0].link;
+            setQuery("");
+          }
+        }}
+      />
+      {term && (
+        <div className="results">
+          {results.length ? (
+            results.map((r) => (
+              <a href={r.link} key={r.link} onClick={() => setQuery("")}>
+                <b>{r.title}</b>
+                <small>{r.detail}</small>
+              </a>
+            ))
+          ) : (
+            <p>No matches</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 function App() {
+  const guide = useRef<HTMLDialogElement>(null);
   const [info, setInfo] = useState<Info>();
   const [run, setRun] = useState<Snapshot>();
   const [busy, setBusy] = useState(false);
@@ -60,6 +131,16 @@ function App() {
       setHash(location.hash);
       workspace.current?.scrollTo(0, 0);
       window.scrollTo(0, 0);
+      if (
+        matchMedia("(max-width: 980px)").matches &&
+        /^#(network|evidence)\//.test(location.hash)
+      ) {
+        requestAnimationFrame(() =>
+          workspace.current
+            ?.querySelector(".inspector")
+            ?.scrollIntoView({ block: "start" }),
+        );
+      }
     };
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
@@ -141,6 +222,14 @@ function App() {
           <Mark />
           PactMesh
         </a>
+        {info && <SearchBox agents={run?.agents ?? info.agents} run={run} />}
+        <button
+          className="guide"
+          aria-label="How PactMesh works"
+          onClick={() => guide.current?.showModal()}
+        >
+          <CircleHelp />
+        </button>
         <div className="runtime">
           <span />
           Deterministic tools
@@ -183,6 +272,27 @@ function App() {
           )}
         </div>
       </header>
+      <dialog ref={guide} aria-labelledby="guide-title">
+        <div className="sectionHead">
+          <h2 id="guide-title">How PactMesh works</h2>
+          <button aria-label="Close" onClick={() => guide.current?.close()}>
+            <X />
+          </button>
+        </div>
+        <p>
+          Run a mission and select a handoff to inspect its ranking. What if
+          lets you change stock and road access. Relay assesses the change
+          before a second dispatch.
+        </p>
+        <p>
+          Verified work earns 5 points. Invalid signed work costs 15 and
+          authenticated abuse costs 10. Scores below 40 trigger quarantine.
+        </p>
+        <p>
+          Stop cancels remaining work. Evidence shows the signed inputs, outputs
+          and receipts. Replay reads the existing trace.
+        </p>
+      </dialog>
       <aside>
         <nav aria-label="Workspace">
           {nav.map(({ id, name, icon: Icon }) => (
