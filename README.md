@@ -2,9 +2,9 @@
 
 A capability-based agent network for Dumroo Hackathon Problem 2. Workers earn trust for independently verified contributions. The demo uses fictional organizations and a synthetic relief-kit dispatch.
 
-[Live demo](https://pactmesh-agent-network.onrender.com) · [86-second walkthrough](output/PactMesh-Demo.mp4) · [Proposal](output/pdf/PactMesh-Proposal.pdf) · [Reproducibility](docs/NOTES.md) · [Demo script](docs/DEMO.md) · [AI log](docs/AI_LOG.md)
+[Live demo](https://pactmesh-agent-network.onrender.com) · [Previous UI walkthrough](output/PactMesh-Demo.mp4) · [Proposal](output/pdf/PactMesh-Proposal.pdf) · [Reproducibility](docs/NOTES.md) · [Demo script](docs/DEMO.md) · [AI log](docs/AI_LOG.md)
 
-![Bad work simulation showing Slip quarantined and Navigator’s verified replacement plan](docs/mission.png)
+![Two verified dispatches compared after a stock reduction and road reopening](docs/mission.png)
 
 ## Run locally
 
@@ -34,7 +34,24 @@ The warehouse holds 100 kits for 125 requests. The planner serves reachable shel
 | East | 45 | 45 | W-H-E | 22 | 0 |
 | South | 30 | 5 | W-S | 15 | 25 |
 
-The blocked W-N edge is excluded from every verified plan. These figures represent planned allocations.
+The standard scenarios exclude the blocked W-N edge. These figures represent planned allocations.
+
+## Two-round missions
+
+Open **What if?** and set stock to 58. Check **W-N open** and select **Compare plans**. The engine verifies the baseline, then Relay signs an assessment of changed conditions. The supervisor checks that assessment before a new planner search. Wayfinder leads with 55 against Navigator’s 50. The revised dispatch has a distinct input digest. Wayfinder and Sentinel finish at 60.
+
+| Conditions | North | East | South | Unmet |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline | 50 | 45 | 5 | 25 |
+| 58 kits and W-N open | 50 | 8 | 0 | 67 |
+| Both roads to North closed | 0 | 45 | 30 | 50 |
+
+The [change handler](server/changes.ts) accepts only integer stock from 0 to 200 and boolean flags for known roads. The API rejects unchanged fixtures and changes to attack scenarios. No client can supply a worker, result or reward.
+
+- [Missions](https://pactmesh-agent-network.onrender.com/#mission) shows the interactive dispatch map and allocation comparison.
+- [Network](https://pactmesh-agent-network.onrender.com/#network) groups agents by capability. Select a worker to inspect the exact candidate ranking and receipts.
+- [Attack lab](https://pactmesh-agent-network.onrender.com/#lab) shows the signed attempts and recovery.
+- [Evidence](https://pactmesh-agent-network.onrender.com/#evidence) filters the current trace and replays scores from the selected event prefix. Replay runs entirely in the browser.
 
 ## Architecture
 
@@ -54,6 +71,8 @@ flowchart TD
   A --> Ledger[Supervisor receipts and capability scores]
   V --> Ledger
   F --> Ledger
+  F -->|Changed conditions| R[Relay assesses impact]
+  R --> P
   Run -->|350 ms polling| UI
 ```
 
@@ -65,7 +84,7 @@ flowchart TD
 
 ## Verified results
 
-All 13 tests passed. The CLI and browser ran every scenario. Every final plan contained 100 planned kits and 25 unmet.
+All 17 tests passed. The CLI and browser ran every scenario. Every standard scenario contained 100 planned kits and 25 unmet.
 
 | Scenario | Observed response |
 | --- | --- |
@@ -78,6 +97,6 @@ All 13 tests passed. The CLI and browser ran every scenario. Every final plan co
 
 A single Render web service serves the Vite bundle and the API. The [configuration](render.yaml) uses `npm ci && npm run build` and `npm start`. The server listens on `0.0.0.0` at `PORT` and exposes [health](https://pactmesh-agent-network.onrender.com/api/health). Free hosting can pause when idle.
 
-The service accepts only the four predefined scenarios. A single process retains up to 100 runs for 15 minutes. Random run IDs allow trace access. A separate random token authorizes cancellation. The server generates new keys at startup.
+The service accepts four predefined scenarios and bounded changes to teamwork. A single process retains up to 100 runs for 15 minutes. Random run IDs allow trace access. A separate random token authorizes cancellation. The server generates new keys at startup.
 
 This prototype relies on a trusted supervisor. Owner labels are fictional. It omits durable cross-instance trust, open enrollment, key recovery and arbitrary external tools. Stolen keys and a compromised issuer are outside its security model. Additional accounts can register in the synthetic roster, but a signed review alone earns no credit. The model checks allocation and path feasibility per destination, without vehicle scheduling.
